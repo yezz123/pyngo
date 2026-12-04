@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 import pytest
 from pydantic import BaseModel, ValidationError, field_validator
 
@@ -21,9 +19,9 @@ class NestedModel(BaseModel):
 
 
 class MyModel(BaseModel):
-    int_field: Optional[int] = None
-    nested_field: Optional[NestedModel] = None
-    nested_list: Optional[List[NestedModel]] = None
+    int_field: int | None = None
+    nested_field: NestedModel | None = None
+    nested_list: list[NestedModel] | None = None
 
     @field_validator("int_field")
     @classmethod
@@ -54,40 +52,41 @@ class TestToDRFError:
 
 
 class TestGetNested:
-    def test_get_nested_with_valid_data(self):
+    def test_get_nested_with_valid_data(self) -> None:
         result = self.data("bar")
         # Assert the result
         assert result == "bar"
 
-    def test_get_nested_with_invalid_data(self):
+    def test_get_nested_with_invalid_data(self) -> None:
         result = self.data("not_bar")
         with pytest.raises(ValueError, match="Name must be: 'bar'!"):
             NestedModel(str_field=result).model_dump()
 
-    def data(self, arg):
+    def data(self, arg: str) -> str:
         nested_data = {"first": {"second": {"third": {"str_field": arg}}}}
         keys = ["first", "second", "third", "str_field"]
         return get_nested(nested_data, keys)
 
-    def test_must_be_bar_validator_with_valid_value(self):
+    def test_must_be_bar_validator_with_valid_value(self) -> None:
         # Create a valid NestedModel instance
         valid_model = NestedModel(str_field="bar")
 
         # Assert that validation does not raise an error
         valid_model.model_dump()
 
-    def test_must_be_bar_validator_with_invalid_value(self):
+    def test_must_be_bar_validator_with_invalid_value(self) -> None:
         # Create an invalid NestedModel instance
         with pytest.raises(ValidationError, match="Name must be: 'bar'!"):
             NestedModel(str_field="not_bar")
 
 
 class TestMyModel:
-    def test_must_be_special_value_validator_with_invalid_value(self):
+    def test_must_be_special_value_validator_with_invalid_value(self) -> None:
         with pytest.raises(ValidationError, match="Must be the magic number!"):
             MyModel(int_field=10)
 
-    def test_valid_model_creation(self):
+    def test_valid_model_creation(self) -> None:
         valid_model = MyModel(int_field=42, nested_field=NestedModel(str_field="bar"))
         assert valid_model.int_field == 42
+        assert valid_model.nested_field is not None
         assert valid_model.nested_field.str_field == "bar"
