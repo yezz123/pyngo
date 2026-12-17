@@ -93,12 +93,8 @@ def _is_string_like_field(field: FieldInfo) -> bool:
     Returns:
         bool: True if the field is a string-like field, False otherwise.
     """
-    if not field.annotation:
-        return False
-    try:
-        return issubclass(field.annotation, (str, bytes, bytearray))
-    except TypeError:
-        return False
+    annotation = field.annotation
+    return isinstance(annotation, type) and issubclass(annotation, (str, bytes, bytearray))
 
 
 def _is_sequence_field(field: FieldInfo) -> bool:

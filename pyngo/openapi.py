@@ -38,7 +38,7 @@ def is_simple_type(field: FieldInfo) -> bool:
     if args == ():
         return True
     origin = get_origin(field.annotation)
-    if origin in [Optional, Union]:
+    if origin in [Optional, Union, types.UnionType]:
         match args:
             case (klass, types.NoneType) if get_args(klass) == ():
                 return True

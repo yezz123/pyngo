@@ -1,4 +1,4 @@
-from typing import Dict, Optional
+from typing import Literal
 
 import pytest
 from pydantic import BaseModel, Field
@@ -9,7 +9,7 @@ from pyngo import ParameterDict, openapi_params
 class TestPydanticModelToOpenapiParameters:
     def test_only_primitive_types_allowed(self) -> None:
         class Model(BaseModel):
-            non_primitive: Dict[str, str]
+            non_primitive: dict[str, str]
 
         with pytest.raises(ValueError) as exc:
             openapi_params(Model)
@@ -25,7 +25,7 @@ class TestPydanticModelToOpenapiParameters:
 
     def test_prohibits_optional_path_params(self) -> None:
         class Model(BaseModel):
-            path_param: Optional[int] = Field(default=0, json_schema_extra={"location": "path"})
+            path_param: int | None = Field(default=0, json_schema_extra={"location": "path"})
 
         with pytest.raises(ValueError) as exc:
             openapi_params(Model)
@@ -70,11 +70,11 @@ class TestPydanticModelToOpenapiParameters:
 
     def test_optional_fields_are_not_required(self) -> None:
         class Model(BaseModel):
-            param: Optional[int] = Field(default=0)
+            param: int | None = Field(default=0)
 
         self.openapi_param(Model, "required")
 
-    def openapi_param(self, Model, arg):
+    def openapi_param(self, Model: type[BaseModel], arg: Literal["allowEmptyValue", "deprecated", "required"]) -> None:
         params = openapi_params(Model)
         assert len(params) == 1
         assert not params[0][arg]
